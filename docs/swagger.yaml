@@ -1,0 +1,236 @@
+swagger: "2.0"
+info:
+  title: Transactions API
+  description: Docs for Transactions API
+  version: 1.0.0
+schemes:
+  - http
+host: 127.0.0.1:31080
+basePath: /api/v1
+
+securityDefinitions:
+  BearerAuth:
+    type: apiKey
+    name: Authorization
+    in: header
+
+security:
+  - BearerAuth: []
+
+paths:
+  /auth/deposit:
+    post:
+      summary: Deposit money to user balance
+      tags:
+        - Auth
+      parameters:
+        - in: body
+          name: body
+          required: true
+          schema:
+            type: object
+            properties:
+              user_id:
+                type: integer
+                example: 1
+              amount:
+                type: number
+                format: float
+                example: 100.50
+              comment:
+                type: string
+                example: "Deposit"
+            required:
+              - user_id
+              - amount
+      responses:
+        200:
+          description: Successful deposit
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: "Deposit successful"
+              balance:
+                type: number
+                example: 100.50
+        400:
+          description: Validation error
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: "Invalid amount"
+        404:
+          description: User not found
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: "User not found"
+
+  /auth/withdraw:
+    post:
+      summary: Withdraw money from user balance
+      tags:
+        - Auth
+      parameters:
+        - in: body
+          name: body
+          required: true
+          schema:
+            type: object
+            properties:
+              user_id:
+                type: integer
+                example: 1
+              amount:
+                type: number
+                format: float
+                example: 50.25
+              comment:
+                type: string
+                example: "Withdrawal"
+            required:
+              - user_id
+              - amount
+      responses:
+        200:
+          description: Successful withdrawal
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: "Withdraw successful"
+              balance:
+                type: number
+                example: 49.75
+        400:
+          description: Validation error
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: "Invalid amount"
+        404:
+          description: User not found
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: "User not found"
+        409:
+          description: Conflict error (insufficient funds)
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: "Insufficient balance"
+
+  /auth/transfer:
+    post:
+      summary: Transfer money between users
+      tags:
+        - Auth
+      parameters:
+        - in: body
+          name: body
+          required: true
+          schema:
+            type: object
+            properties:
+              from_user_id:
+                type: integer
+                example: 1
+              to_user_id:
+                type: integer
+                example: 2
+              amount:
+                type: number
+                format: float
+                example: 25.00
+              comment:
+                type: string
+                example: "Transfer"
+            required:
+              - from_user_id
+              - to_user_id
+              - amount
+      responses:
+        200:
+          description: Successful transfer
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: "Transfer successful"
+              from_balance:
+                type: number
+                example: 75.00
+              to_balance:
+                type: number
+                example: 125.00
+        400:
+          description: Validation error
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: "Invalid amount"
+        404:
+          description: User not found
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: "User not found"
+        409:
+          description: Conflict error (insufficient funds)
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: "Insufficient balance"
+
+  /auth/balance/{user_id}:
+    get:
+      summary: Get user balance
+      tags:
+        - Auth
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          type: integer
+          example: 1
+      responses:
+        200:
+          description: User balance
+          schema:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 1
+              balance:
+                type: number
+                example: 100.50
+        404:
+          description: User not found
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: "User not found"
